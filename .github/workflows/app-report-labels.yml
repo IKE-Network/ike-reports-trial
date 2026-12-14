@@ -1,0 +1,43 @@
+# Labels a report sent from an IKE application by what it is about. A report sent through the GitHub API
+# under the person's own name carries no label: GitHub drops the labels of someone who cannot push to the
+# repository. Each report ends its About section with a line such as
+#   Sent from Komet 26.1213.1500.
+#   Sent from IKE Dashboard 26.1213.900, about Komet.
+# and this adds from:komet or from:ike-dashboard from that line. A report sent from GitHub's own page has
+# the label already, from its template; adding it again changes nothing.
+name: Label reports from IKE applications
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add the label of the application the report is about
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # The body is read from the environment, never written into the script, so no text in it runs.
+          BODY: ${{ github.event.issue.body }}
+          NUMBER: ${{ github.event.issue.number }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          line=$(printf '%s\n' "$BODY" | tr -d '\r' | grep -E -m1 '^Sent from (Komet|IKE Dashboard)( |\.|,)' || true)
+          if [ -z "$line" ]; then
+            echo "Not a report from an IKE application."
+            exit 0
+          fi
+          about=$(printf '%s\n' "$line" | sed -n -E 's/.*, about (Komet|IKE Dashboard)\.$/\1/p')
+          if [ -z "$about" ]; then
+            about=$(printf '%s\n' "$line" | sed -n -E 's/^Sent from (Komet|IKE Dashboard).*/\1/p')
+          fi
+          case "$about" in
+            "Komet") label="from:komet" ;;
+            "IKE Dashboard") label="from:ike-dashboard" ;;
+            *) echo "No label for: $line"; exit 0 ;;
+          esac
+          gh issue edit "$NUMBER" --repo "$REPOSITORY" --add-label "$label"

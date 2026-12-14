@@ -1,0 +1,38 @@
+name: Report from Komet
+description: A problem with Komet, or a change to suggest. Komet's Help > Report a Problem… fills this in.
+labels: ["from:komet"]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Everything in this report is public on GitHub. Leave out the names of knowledge bases, folders and
+        people, keys, email addresses and anything else that is private.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, and what Komet showed or did. Give an error message as Komet showed it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: What you expected to happen instead.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to repeat it
+      placeholder: "1. …\n2. …"
+  - type: textarea
+    id: about
+    attributes:
+      label: About this application
+      description: Which Komet, system, Java and plugins. Komet fills this in.
+      render: text
+  - type: textarea
+    id: log
+    attributes:
+      label: Recent warnings and errors
+      description: Komet adds these when you choose to.
+      render: text
